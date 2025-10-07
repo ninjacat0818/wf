@@ -1,0 +1,42 @@
+name: Test Workflow
+inputs:
+  input1:
+    type: choice<number>
+    options: [0, 1]
+  input2:
+    type: string
+outputs:
+  output1:
+    value: jobs.job2.outputs.output1
+    schema:
+      type: number
+jobs:
+  job1:
+    if: inputs.input1 == 0
+    outputs:
+      output1: parse_int(steps.step2.outputs.args[0])
+    steps:
+    - id: step1
+      uses: ../../../target/wasm32-wasip2/debug/output.wasm
+      with:
+        option1: ${{ inputs.input2 }}
+        option2: step1_option2_value
+      args:
+        - ${{ inputs.input1.to_string() }}
+        - arg2
+    - id: step2
+      if: steps.step1.outputs.args[0] == "--option1='input2_value'"
+      uses: ../../../target/wasm32-wasip2/debug/output.wasm
+      args: 
+        - ${{ steps.step1.outputs.args[2] }}
+  job2:
+    needs: [job1]
+    if: needs.job1.outputs.output1 == 0
+    outputs:
+      output1: parse_int(steps.step1.outputs.args[0])
+    steps:
+    - id: step1
+      if: 'true'
+      uses: ../../../target/wasm32-wasip2/debug/output.wasm
+      args: 
+        - ${{ needs.job1.outputs.output1.to_string() }}

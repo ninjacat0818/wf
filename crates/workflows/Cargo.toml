@@ -1,0 +1,33 @@
+[package]
+name = "workflows-rs"
+version = "0.0.1"
+edition = "2024"
+description = "GitHub Actions like workflows structs"
+
+[dependencies]
+hashbrown = { version = "0.16.0" }
+indexmap = { version = "2.11.0", default-features = false }
+jsonschema = { version = "0.33.0", optional = true }
+ordered-float = { version = "5.0.0", default-features = false }
+reqwest = { version = "0.12.23", optional = true }
+schemars = { version = "1.0.4", default-features = false, features = [
+    "derive",
+], optional = true }
+serde = { version = "1.0.219", default-features = false, features = [
+    "alloc",
+    "derive",
+], optional = true }
+serde_json = { version = "1.0.143", default-features = false, optional = true }
+serde_yaml = { version = "0.9.34", optional = true }
+tokio = { version = "1.47.1", optional = true }
+url = { version = "2.5.7", default-features = false }
+
+[features]
+default = ["std", "serde_yaml", "jsonschema", "tokio", "reqwest"]
+std = []
+serde_yaml = ["dep:serde_yaml", "serde"]
+jsonschema = ["dep:jsonschema", "serde_json"]
+serde_json = ["dep:serde_json", "serde"]
+serde = ["dep:serde", "hashbrown/serde", "indexmap/serde", "url/serde"]
+tokio = ["dep:tokio", "tokio/fs", "std"]
+reqwest = ["dep:reqwest", "std"]

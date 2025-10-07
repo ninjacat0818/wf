@@ -1,0 +1,7 @@
+[package]
+name = "workflows-runner-test"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+serde_json = { version = "1.0.145", default-features = false, features = ["alloc"] }
